@@ -1,0 +1,1009 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#f5f0e8" />
+    <title>Memory Moment</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue",
+          Helvetica, Arial, sans-serif;
+        background: #f5f0e8;
+        color: #4a3728;
+        overflow-x: hidden;
+      }
+
+      /* Main Container */
+      .memory-container {
+        max-width: 600px;
+        margin: 0 auto;
+        background: #f5f0e8;
+        min-height: 100vh;
+      }
+
+      /* Loading State Animation */
+      .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: #f5f0e8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .loading-spinner {
+        width: 40px;
+        height: 40px;
+        border: 2px solid rgba(74, 55, 40, 0.1);
+        border-top-color: #4a3728;
+        border-radius: 50%;
+        animation: spin 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Carousel Section */
+      .carousel-section {
+        position: relative;
+        width: 100%;
+        padding-top: 40px;
+        margin-bottom: 32px;
+        animation: sectionFadeIn 0.6s ease-out;
+      }
+
+      @keyframes sectionFadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .carousel-container {
+        position: relative;
+        overflow: hidden;
+        touch-action: pan-y pinch-zoom;
+      }
+
+      .carousel-track {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 16px;
+        padding: 0 16px 32px;
+      }
+
+      .carousel-track::-webkit-scrollbar {
+        display: none;
+      }
+
+      .carousel-slide {
+        flex: 0 0 85%;
+        scroll-snap-align: center;
+        position: relative;
+        border-radius: 20px;
+        overflow: hidden;
+        background: #e8dfd3;
+        aspect-ratio: 4 / 5;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        transition: all 0.4s cubic-bezier(0.34, 1.2, 0.64, 1);
+        animation: slideEntrance 0.5s ease-out backwards;
+        animation-delay: calc(var(--index, 0) * 0.05s);
+      }
+
+      @keyframes slideEntrance {
+        from {
+          opacity: 0;
+          transform: scale(0.95) translateX(30px);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1) translateX(0);
+        }
+      }
+
+      .carousel-slide:hover {
+        transform: scale(1.02);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+      }
+
+      .carousel-slide img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        pointer-events: none;
+        transition: transform 0.6s cubic-bezier(0.34, 1.2, 0.64, 1);
+      }
+
+      .carousel-slide:hover img {
+        transform: scale(1.05);
+      }
+
+      /* Carousel Indicators with animation */
+      .carousel-indicators {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 8px;
+        margin-bottom: 8px;
+      }
+
+      .indicator {
+        width: 6px;
+        height: 6px;
+        border-radius: 3px;
+        background: rgba(74, 55, 40, 0.25);
+        transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        cursor: pointer;
+        position: relative;
+      }
+
+      .indicator.active {
+        width: 28px;
+        background: #4a3728;
+      }
+
+      .indicator::after {
+        content: "";
+        position: absolute;
+        top: -8px;
+        left: -8px;
+        right: -8px;
+        bottom: -8px;
+        border-radius: 50%;
+        background: transparent;
+        transition: all 0.3s ease;
+      }
+
+      .indicator:active::after {
+        background: rgba(74, 55, 40, 0.1);
+        transform: scale(1);
+      }
+
+      /* Carousel Navigation Buttons with animations */
+      .carousel-nav {
+        position: absolute;
+        top: 45%;
+        transform: translateY(-50%);
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        padding: 0 8px;
+        pointer-events: none;
+        z-index: 10;
+      }
+
+      .nav-btn {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: rgba(245, 240, 232, 0.9);
+        backdrop-filter: blur(4px);
+        border: 1px solid rgba(74, 55, 40, 0.15);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        pointer-events: auto;
+        transition: all 0.3s cubic-bezier(0.34, 1.2, 0.64, 1);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        animation: navButtonFade 0.4s ease-out;
+      }
+
+      @keyframes navButtonFade {
+        from {
+          opacity: 0;
+          transform: scale(0.8);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      .nav-btn:active {
+        transform: scale(0.92);
+        background: #f5f0e8;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      .nav-btn svg {
+        width: 22px;
+        height: 22px;
+        color: #4a3728;
+        transition: transform 0.2s ease;
+      }
+
+      .nav-btn:active svg {
+        transform: scale(0.9);
+      }
+
+      /* Auto-play indicator with pulse animation */
+      .auto-play-indicator {
+        position: absolute;
+        bottom: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(245, 240, 232, 0.95);
+        backdrop-filter: blur(8px);
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 11px;
+        color: #4a3728;
+        z-index: 10;
+        pointer-events: none;
+        white-space: nowrap;
+        font-weight: 500;
+        letter-spacing: 0.3px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        border: 1px solid rgba(74, 55, 40, 0.1);
+        transition: opacity 0.3s ease;
+        animation: pulseGlow 2s ease-in-out infinite;
+      }
+
+      @keyframes pulseGlow {
+        0%,
+        100% {
+          opacity: 0.8;
+          box-shadow: 0 2px 8px rgba(74, 55, 40, 0.05);
+        }
+        50% {
+          opacity: 1;
+          box-shadow: 0 2px 12px rgba(74, 55, 40, 0.15);
+        }
+      }
+
+      /* Hide navigation buttons when not needed */
+      .nav-btn.hidden {
+        opacity: 0;
+        pointer-events: none;
+        transform: scale(0.8);
+      }
+
+      /* Message Section with scroll animations */
+      .message-section {
+        padding: 0 28px 60px;
+        animation: messageReveal 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      @keyframes messageReveal {
+        from {
+          opacity: 0;
+          transform: translateY(40px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .message-title {
+        font-size: 32px;
+        font-weight: 600;
+        letter-spacing: -0.5px;
+        margin-bottom: 20px;
+        text-align: center;
+        color: #3a2a1f;
+        font-family: Georgia, "Times New Roman", Times, serif;
+        animation: titleGlow 0.6s ease-out;
+        position: relative;
+        display: inline-block;
+        width: 100%;
+      }
+
+      @keyframes titleGlow {
+        from {
+          opacity: 0;
+          letter-spacing: 0px;
+        }
+        to {
+          opacity: 1;
+          letter-spacing: -0.5px;
+        }
+      }
+
+      .message-divider {
+        width: 60px;
+        height: 2px;
+        background: rgba(74, 55, 40, 0.3);
+        margin: 0 auto 28px;
+        animation: dividerExpand 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        transform-origin: center;
+      }
+
+      @keyframes dividerExpand {
+        from {
+          width: 0;
+          opacity: 0;
+        }
+        to {
+          width: 60px;
+          opacity: 1;
+        }
+      }
+
+      .message-content {
+        font-size: 18px;
+        line-height: 1.75;
+        color: #4a3728;
+        font-weight: 400;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        font-family: Georgia, "Times New Roman", Times, serif;
+        animation: textReveal 0.5s ease-out;
+        animation-fill-mode: backwards;
+      }
+
+      @keyframes textReveal {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Auto-play Toggle Button with animations */
+      .auto-play-toggle {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 100;
+        background: rgba(245, 240, 232, 0.95);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(74, 55, 40, 0.2);
+        border-radius: 30px;
+        padding: 10px 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.34, 1.2, 0.64, 1);
+        font-size: 14px;
+        color: #4a3728;
+        font-weight: 500;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        animation: floatIn 0.6s cubic-bezier(0.34, 1.2, 0.64, 1);
+      }
+
+      @keyframes floatIn {
+        from {
+          opacity: 0;
+          transform: translateY(100px) scale(0.9);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .auto-play-toggle:active {
+        transform: scale(0.94);
+        background: #f5f0e8;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .auto-play-toggle svg {
+        width: 18px;
+        height: 18px;
+        color: #4a3728;
+        transition: transform 0.2s ease;
+      }
+
+      .auto-play-toggle:active svg {
+        transform: scale(0.9);
+      }
+
+      /* Scroll-based fade-in animations */
+      .fade-on-scroll {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .fade-on-scroll.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Responsive adjustments */
+      @media (max-width: 768px) {
+        .carousel-slide {
+          flex: 0 0 90%;
+        }
+
+        .message-title {
+          font-size: 28px;
+        }
+
+        .message-content {
+          font-size: 16px;
+          line-height: 1.65;
+        }
+
+        .nav-btn {
+          width: 40px;
+          height: 40px;
+        }
+
+        .message-section {
+          padding: 0 24px 50px;
+        }
+      }
+
+      @media (min-width: 768px) {
+        .carousel-slide {
+          flex: 0 0 70%;
+        }
+      }
+
+      /* Selection color */
+      ::selection {
+        background: rgba(74, 55, 40, 0.15);
+        color: #4a3728;
+      }
+
+      /* Smooth hover transitions for all interactive elements */
+      button,
+      .indicator,
+      .auto-play-toggle {
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.34, 1.2, 0.64, 1);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="memory-container">
+      <!-- Loading Overlay -->
+      <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+      </div>
+
+      <!-- Carousel Section -->
+      <div class="carousel-section">
+        <div class="carousel-container">
+          <div class="carousel-track" id="carouselTrack"></div>
+
+          <!-- Navigation Buttons -->
+          <div class="carousel-nav">
+            <button class="nav-btn" id="prevBtn">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M15 19l-7-7 7-7"
+                />
+              </svg>
+            </button>
+            <button class="nav-btn" id="nextBtn">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 5l7 7-7 7"
+                />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Auto-play indicator -->
+          <div class="auto-play-indicator" id="autoPlayIndicator">
+            ● Auto-playing
+          </div>
+        </div>
+
+        <!-- Indicators -->
+        <div class="carousel-indicators" id="indicators"></div>
+      </div>
+
+      <!-- Message Section -->
+      <div class="message-section">
+        <div class="message-title" id="messageTitle"></div>
+        <div class="message-divider" id="messageDivider"></div>
+        <div class="message-content" id="messageContent"></div>
+      </div>
+
+      <!-- Auto-play Toggle Button -->
+      <div class="auto-play-toggle" id="autoPlayToggle">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.5"
+            d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"
+          />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.5"
+            d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
+        </svg>
+        <span id="autoPlayText">Pause</span>
+      </div>
+    </div>
+
+    <script>
+      // Sample memory data with warm, personal message
+      const memoryData = {
+        id: "memory_001",
+        title: "My Simple Token of Appreciation and Love",
+        message: `To the Almighty God, thank You for carrying me through the days when my heart was heavy, my mind was exhausted, and my spirit was close to giving up. Thank You for being my source of strength, wisdom, hope, and peace during moments when I silently questioned whether I could still continue. Every step of this journey became possible because of Your grace and unconditional love.
+
+To my beloved parents, Maria Ailene Medrano and my late father, Nilo Medrano, thank you for giving me a life filled with love, sacrifices, lessons, and memories that I will forever carry in my heart. Mama, your endless sacrifices, patience, and unconditional support became the reason I kept standing whenever life tried to break me. You carried burdens silently just to make sure I could continue my studies, and no words will ever be enough to repay everything you have done for me.
+
+And to you, Paps, even though heaven took you away too soon, your presence never truly left me. There were nights when I felt lost, overwhelmed, and afraid of failing, yet thoughts of you became my comfort. I still remember your guidance, your efforts, and the dreams you once had for us. Every achievement I reach carries your name within it. The pain of losing you became one of the reasons I promised myself that I would keep moving forward, no matter how difficult life became. I hope this moment reaches you somehow. I hope you know that your son never stopped trying to make you proud.
+
+To my one and only Ate Kim, thank you for becoming one of the strongest pillars of my life. You carried responsibilities that were never easy, yet you continued supporting me with love, understanding, and sacrifice. Thank you for believing in me even during the times when I struggled to believe in myself. Your support became my lifeline during the darkest and most uncertain moments of my journey. I will forever treasure every sacrifice you made for me and for our family.
+
+To Kua Robert, thank you for your unwavering care, generosity, and support for our family. Your willingness to help during difficult times gave me hope whenever life felt too heavy to carry. Your support reminded me that I was never alone in this journey.
+
+To Kua Warren, thank you for always being someone we could rely on without hesitation. Your quiet kindness, concern, and willingness to help during urgent moments became a blessing that I will never forget. Thank you for helping lighten the burdens we carried as a family.
+
+To Ravi, Zeus, and Pot, thank you for becoming small lights during some of the darkest days of my life. There were moments when stress, exhaustion, and silent struggles consumed me, yet your laughter, playful energy, innocent smiles, and simple happiness gave me reasons to smile again, even just for a little while. You may never fully realize how much comfort you brought into my life, but being around you helped me forget my worries, my fears, and the weight I carried inside. The memories of your laughter running around the house, your random stories, and your joyful presence became healing moments that no words can truly describe. Thank you for reminding me that happiness can still exist even in difficult seasons of life.
+
+To my family, thank you for every prayer, every word of encouragement, every sacrifice, and every moment of understanding. This journey was never easy, and there were countless moments when giving up felt easier than continuing. But because of your love, support, and faith in me, I found the courage to keep going.
+
+And finally, to every memory—both painful and beautiful—that shaped me into the person I am today: the sleepless nights, silent tears, shared laughter, struggles, sacrifices, and moments of hope. This achievement is more than just academic success; it is a reflection of the people I love, the memories I hold close, and the journey that taught me resilience, gratitude, and perseverance.
+
+This is for all of you.
+
+— Eniel`,
+        images: [
+          "/med/med_images/ate1.jpg",
+          "/med/med_images/fam1.jpg",
+          "/med/med_images/fam2.jpg",
+          "/med/med_images/fam3.jpg",
+          "/med/med_images/fam4.jpg",
+          "/med/med_images/fam5.jpg",
+          "/med/med_images/fam6.jpg",
+          "/med/med_images/ina1.jpg",
+          "/med/med_images/kiddos1.jpg",
+          "/med/med_images/kua1.jpg",
+          "/med/med_images/mommish1.jpg",
+          "/med/med_images/pirints.jpg",
+          "/med/med_images/the%20originals.jpg",
+        ],
+        autoPlayDelay: 4000,
+      };
+
+      class MemoryApp {
+        constructor(data) {
+          this.data = data;
+          this.currentIndex = 0;
+          this.isAutoPlaying = true;
+          this.autoPlayInterval = null;
+          this.carouselTrack = document.getElementById("carouselTrack");
+          this.indicatorsContainer = document.getElementById("indicators");
+          this.isUserInteracting = false;
+          this.interactionTimeout = null;
+
+          this.init();
+        }
+
+        async init() {
+          await this.preloadImages();
+          this.renderCarousel();
+          this.renderIndicators();
+          this.renderMessage();
+          this.setupEventListeners();
+          this.startAutoPlay();
+          this.hideLoading();
+          this.updateNavigationButtons();
+          this.setupScrollAnimations();
+        }
+
+        preloadImages() {
+          return new Promise((resolve) => {
+            let loadedCount = 0;
+            const totalImages = this.data.images.length;
+
+            if (totalImages === 0) {
+              resolve();
+              return;
+            }
+
+            this.data.images.forEach((url, index) => {
+              const img = new Image();
+              img.onload = () => {
+                loadedCount++;
+                if (loadedCount === totalImages) {
+                  resolve();
+                }
+              };
+              img.onerror = () => {
+                loadedCount++;
+                if (loadedCount === totalImages) {
+                  resolve();
+                }
+              };
+              img.src = url;
+            });
+
+            setTimeout(resolve, 3000);
+          });
+        }
+
+        renderCarousel() {
+          this.carouselTrack.innerHTML = "";
+
+          this.data.images.forEach((imgUrl, index) => {
+            const slide = document.createElement("div");
+            slide.className = "carousel-slide";
+            slide.dataset.index = index;
+            slide.style.setProperty("--index", index);
+
+            const img = document.createElement("img");
+            img.src = imgUrl;
+            img.alt = `Memory ${index + 1}`;
+            img.loading = index === 0 ? "eager" : "lazy";
+
+            slide.appendChild(img);
+            this.carouselTrack.appendChild(slide);
+          });
+
+          setTimeout(() => {
+            this.scrollToSlide(this.currentIndex, false);
+          }, 100);
+        }
+
+        renderIndicators() {
+          this.indicatorsContainer.innerHTML = "";
+
+          this.data.images.forEach((_, index) => {
+            const indicator = document.createElement("div");
+            indicator.className = `indicator ${index === this.currentIndex ? "active" : ""}`;
+            indicator.addEventListener("click", () => {
+              this.stopAutoPlay();
+              this.scrollToSlide(index, true);
+              this.updateActiveIndicator(index);
+              this.currentIndex = index;
+              this.resetAutoPlayTimer();
+
+              // Add ripple effect
+              indicator.style.transform = "scale(1.2)";
+              setTimeout(() => {
+                indicator.style.transform = "";
+              }, 200);
+            });
+            this.indicatorsContainer.appendChild(indicator);
+          });
+        }
+
+        updateActiveIndicator(index) {
+          const indicators = document.querySelectorAll(".indicator");
+          indicators.forEach((ind, i) => {
+            if (i === index) {
+              ind.classList.add("active");
+            } else {
+              ind.classList.remove("active");
+            }
+          });
+        }
+
+        renderMessage() {
+          const titleEl = document.getElementById("messageTitle");
+          const dividerEl = document.getElementById("messageDivider");
+          const contentEl = document.getElementById("messageContent");
+
+          if (this.data.title && this.data.title.trim()) {
+            titleEl.textContent = this.data.title;
+            dividerEl.style.display = "block";
+          } else {
+            titleEl.style.display = "none";
+            dividerEl.style.display = "none";
+          }
+
+          contentEl.textContent = this.data.message;
+        }
+
+        scrollToSlide(index, smooth = true) {
+          const slides = document.querySelectorAll(".carousel-slide");
+          if (!slides[index]) return;
+
+          const slide = slides[index];
+          const scrollLeft =
+            slide.offsetLeft -
+            (this.carouselTrack.clientWidth - slide.clientWidth) / 2;
+
+          this.carouselTrack.scrollTo({
+            left: scrollLeft,
+            behavior: smooth ? "smooth" : "auto",
+          });
+        }
+
+        updateCurrentIndexFromScroll() {
+          const slides = document.querySelectorAll(".carousel-slide");
+          const trackRect = this.carouselTrack.getBoundingClientRect();
+          const trackCenter = trackRect.left + trackRect.width / 2;
+
+          let closestIndex = 0;
+          let closestDistance = Infinity;
+
+          slides.forEach((slide, index) => {
+            const slideRect = slide.getBoundingClientRect();
+            const slideCenter = slideRect.left + slideRect.width / 2;
+            const distance = Math.abs(trackCenter - slideCenter);
+
+            if (distance < closestDistance) {
+              closestDistance = distance;
+              closestIndex = index;
+            }
+          });
+
+          if (closestIndex !== this.currentIndex) {
+            this.currentIndex = closestIndex;
+            this.updateActiveIndicator(this.currentIndex);
+            this.updateNavigationButtons();
+
+            if (this.isUserInteracting) {
+              this.resetAutoPlayTimer();
+            }
+          }
+        }
+
+        updateNavigationButtons() {
+          const prevBtn = document.getElementById("prevBtn");
+          const nextBtn = document.getElementById("nextBtn");
+          const hasMultipleImages = this.data.images.length > 1;
+
+          if (!hasMultipleImages) {
+            prevBtn.classList.add("hidden");
+            nextBtn.classList.add("hidden");
+          } else {
+            prevBtn.classList.remove("hidden");
+            nextBtn.classList.remove("hidden");
+          }
+        }
+
+        nextSlide() {
+          if (this.currentIndex < this.data.images.length - 1) {
+            this.currentIndex++;
+          } else {
+            this.currentIndex = 0;
+          }
+          this.scrollToSlide(this.currentIndex, true);
+          this.updateActiveIndicator(this.currentIndex);
+          this.resetAutoPlayTimer();
+        }
+
+        previousSlide() {
+          if (this.currentIndex > 0) {
+            this.currentIndex--;
+          } else {
+            this.currentIndex = this.data.images.length - 1;
+          }
+          this.scrollToSlide(this.currentIndex, true);
+          this.updateActiveIndicator(this.currentIndex);
+          this.resetAutoPlayTimer();
+        }
+
+        startAutoPlay() {
+          if (this.autoPlayInterval) {
+            clearInterval(this.autoPlayInterval);
+          }
+
+          if (this.isAutoPlaying && this.data.images.length > 1) {
+            this.autoPlayInterval = setInterval(() => {
+              if (!this.isUserInteracting) {
+                this.nextSlide();
+              }
+            }, this.data.autoPlayDelay);
+          }
+        }
+
+        stopAutoPlay() {
+          if (this.autoPlayInterval) {
+            clearInterval(this.autoPlayInterval);
+            this.autoPlayInterval = null;
+          }
+        }
+
+        toggleAutoPlay() {
+          this.isAutoPlaying = !this.isAutoPlaying;
+
+          if (this.isAutoPlaying) {
+            this.startAutoPlay();
+            this.updateAutoPlayUI(true);
+          } else {
+            this.stopAutoPlay();
+            this.updateAutoPlayUI(false);
+          }
+        }
+
+        updateAutoPlayUI(isPlaying) {
+          const autoPlayIndicator =
+            document.getElementById("autoPlayIndicator");
+          const autoPlayText = document.getElementById("autoPlayText");
+
+          if (isPlaying) {
+            autoPlayIndicator.textContent = "● Auto-playing";
+            autoPlayIndicator.style.opacity = "1";
+            autoPlayText.textContent = "Pause";
+          } else {
+            autoPlayIndicator.textContent = "⏸ Paused";
+            autoPlayIndicator.style.opacity = "0.7";
+            autoPlayText.textContent = "Play";
+          }
+        }
+
+        resetAutoPlayTimer() {
+          if (this.isAutoPlaying) {
+            this.stopAutoPlay();
+            this.startAutoPlay();
+          }
+        }
+
+        setupScrollAnimations() {
+          const observerOptions = {
+            threshold: 0.1,
+            rootMargin: "0px 0px -50px 0px",
+          };
+
+          const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("visible");
+              }
+            });
+          }, observerOptions);
+
+          // Observe message elements
+          const messageElements = document.querySelectorAll(
+            ".message-title, .message-divider, .message-content",
+          );
+          messageElements.forEach((el) => {
+            el.classList.add("fade-on-scroll");
+            observer.observe(el);
+          });
+        }
+
+        setupEventListeners() {
+          let scrollTimeout;
+          this.carouselTrack.addEventListener("scroll", () => {
+            this.isUserInteracting = true;
+            this.updateCurrentIndexFromScroll();
+
+            if (this.interactionTimeout) {
+              clearTimeout(this.interactionTimeout);
+            }
+
+            this.interactionTimeout = setTimeout(() => {
+              this.isUserInteracting = false;
+            }, 100);
+          });
+
+          const prevBtn = document.getElementById("prevBtn");
+          const nextBtn = document.getElementById("nextBtn");
+          const autoPlayToggle = document.getElementById("autoPlayToggle");
+
+          prevBtn.addEventListener("click", () => {
+            this.stopAutoPlay();
+            this.previousSlide();
+            this.resetAutoPlayTimer();
+
+            // Button animation
+            prevBtn.style.transform = "scale(0.95)";
+            setTimeout(() => {
+              prevBtn.style.transform = "";
+            }, 200);
+          });
+
+          nextBtn.addEventListener("click", () => {
+            this.stopAutoPlay();
+            this.nextSlide();
+            this.resetAutoPlayTimer();
+
+            // Button animation
+            nextBtn.style.transform = "scale(0.95)";
+            setTimeout(() => {
+              nextBtn.style.transform = "";
+            }, 200);
+          });
+
+          autoPlayToggle.addEventListener("click", () => {
+            this.toggleAutoPlay();
+          });
+
+          let touchStartX = 0;
+          let touchEndX = 0;
+
+          this.carouselTrack.addEventListener("touchstart", (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+            this.stopAutoPlay();
+          });
+
+          this.carouselTrack.addEventListener("touchend", (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            const swipeDistance = touchEndX - touchStartX;
+
+            if (Math.abs(swipeDistance) > 50) {
+              if (swipeDistance > 0) {
+                this.previousSlide();
+              } else {
+                this.nextSlide();
+              }
+            }
+
+            this.resetAutoPlayTimer();
+          });
+
+          let indicatorTimeout;
+          const indicator = document.getElementById("autoPlayIndicator");
+
+          const showIndicator = () => {
+            indicator.style.opacity = "1";
+            clearTimeout(indicatorTimeout);
+            indicatorTimeout = setTimeout(() => {
+              indicator.style.opacity = "0";
+            }, 2000);
+          };
+
+          autoPlayToggle.addEventListener("click", showIndicator);
+
+          const observer = new MutationObserver(() => {
+            showIndicator();
+          });
+
+          observer.observe(this.indicatorsContainer, {
+            attributes: true,
+            childList: true,
+            subtree: true,
+          });
+
+          setTimeout(showIndicator, 1000);
+        }
+
+        hideLoading() {
+          const loadingEl = document.getElementById("loadingOverlay");
+          setTimeout(() => {
+            loadingEl.style.opacity = "0";
+            setTimeout(() => {
+              loadingEl.style.display = "none";
+            }, 800);
+          }, 500);
+        }
+      }
+
+      // Initialize the app
+      window.addEventListener("DOMContentLoaded", () => {
+        const app = new MemoryApp(memoryData);
+      });
+    </script>
+  </body>
+</html>
